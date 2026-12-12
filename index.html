@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151c2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RugbyLive">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>RugbyLive — Le rugby en direct</title>
+  <style>
+    :root{--bg:#151c2b;--panel:#202c40;--panel2:#29374d;--fg:#f7f9fc;--muted:#aab5c6;--line:#35445c;--accent:#d8f45a;--danger:#ff7777}
+    [data-theme="light"]{--bg:#f2f4f7;--panel:#fff;--panel2:#e8edf3;--fg:#17202a;--muted:#657184;--line:#d9e0e8;--accent:#a9ca24}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+    header{padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:3}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:21px;letter-spacing:-.6px}.logo{width:38px;height:38px;border-radius:12px;background:var(--accent);display:grid;place-items:center;color:#17202a;font-size:20px}
+    button,select{font:inherit;color:inherit} button{border:0;cursor:pointer}.iconbtn{background:var(--panel);border-radius:50%;width:40px;height:40px;font-size:18px}
+    main{max-width:720px;margin:auto;padding:8px 16px 24px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);margin:18px 0 9px}.hero h1{font-size:29px;line-height:1.05;margin:12px 0 6px;letter-spacing:-1px}.sub{color:var(--muted);font-size:13px}
+    .pills{display:flex;gap:8px;overflow:auto;padding:4px 0 10px;scrollbar-width:none}.pill{white-space:nowrap;padding:9px 13px;border-radius:30px;background:var(--panel);font-size:12px;font-weight:700;color:var(--muted)}.pill.active{background:var(--accent);color:#17202a}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.league{font-weight:800;font-size:15px}.tag{font-size:10px;font-weight:800;background:var(--panel2);padding:6px 9px;border-radius:20px;color:var(--muted)}
+    .empty{text-align:center;padding:26px 15px}.empty .ball{font-size:29px}.empty h3{margin:10px 0 6px;font-size:15px}.empty p{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shortcut{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:16px;text-align:left}.shortcut b{display:block;font-size:13px;margin-top:8px}.shortcut span{font-size:21px}
+    .sectiontitle{font-size:18px;font-weight:850;margin:22px 0 10px}.row{display:flex;align-items:center;gap:10px}.grow{flex:1}.muted{color:var(--muted)}.club{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.club:last-child{border:0}.crest{width:36px;height:36px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;font-size:17px}
+    .star{background:var(--panel2);color:var(--accent);border-radius:10px;padding:8px 10px}.select{background:var(--panel);border:1px solid var(--line);padding:11px;border-radius:12px;width:100%;margin:8px 0}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.nav button{background:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px}.nav button span{font-size:19px}.nav button.active{color:var(--accent);font-weight:800}
+    .notice{font-size:11px;color:var(--muted);line-height:1.5}.primary{background:var(--accent);color:#17202a;padding:11px 14px;border-radius:12px;font-weight:800}.field{width:100%;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--fg);margin:8px 0}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🏉</div>RugbyLive</div><button class="iconbtn" id="theme" aria-label="Changer le thème">☀️</button></header>
+<main id="app"></main>
+<nav class="nav" aria-label="Navigation">
+  <button data-tab="home" class="active"><span>⌂</span>Accueil</button>
+  <button data-tab="matches"><span>◷</span>Matchs</button>
+  <button data-tab="tables"><span>▤</span>Classements</button>
+  <button data-tab="favorites"><span>☆</span>Favoris</button>
+  <button data-tab="news"><span>▣</span>Actus</button>
+</nav>
+<script>
+const leagues=["Top 14","Pro D2","Premiership anglaise","United Rugby Championship","Champions Cup","Super Rugby","Challenge Cup","Six Nations"];
+const clubs=["Stade Français Paris","Stade Toulousain","Racing 92","Union Bordeaux-Bègles","RC Toulon","ASM Clermont","Stade Rochelais","Montpellier Hérault Rugby","Castres Olympique","Section Paloise","Aviron Bayonnais","USA Perpignan","Lyon OU","RC Vannes"];
+let state={tab:"home",league:"Top 14",favorites:JSON.parse(localStorage.getItem("rl-favorites")||'["Stade Français Paris"]'),theme:localStorage.getItem("rl-theme")||"dark"};
+const app=document.querySelector("#app");
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function save(){localStorage.setItem("rl-favorites",JSON.stringify(state.favorites));}
+function pills(){return `<div class="pills">${leagues.map(l=>`<button class="pill ${state.league===l?"active":""}" data-league="${esc(l)}">${esc(l)}</button>`).join("")}</div>`}
+function emptyCard(){return `<div class="card"><div class="cardhead"><div class="league">${esc(state.league)}</div><span class="tag">SAISON 2026–27</span></div><div class="empty"><div class="ball">🏉</div><h3>Données sportives à connecter</h3><p>Les calendriers, scores et classements apparaîtront ici après connexion à un fournisseur de données rugby. Aucun score fictif n'est affiché.</p></div></div>`}
+function render(){
+ document.documentElement.dataset.theme=state.theme;
+ const title={home:"Le rugby, en direct.",matches:"Tous les matchs",tables:"Classements",favorites:"Mes clubs",news:"Actualités"}[state.tab];
+ let html=`<section class="hero"><div class="eyebrow">RUGBY · ${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</div><h1>${title}</h1><div class="sub">Toutes tes compétitions, au même endroit.</div></section>`;
+ if(["home","matches","tables"].includes(state.tab)){
+   html+=`<div class="eyebrow">COMPÉTITIONS</div>${pills()}`;
+   if(state.tab==="home") html+=emptyCard()+`<div class="sectiontitle">Accès rapide</div><div class="grid">${["Top 14","Pro D2","Champions Cup","Six Nations"].map((l,i)=>`<button class="shortcut" data-quick="${l}"><span>${["🏆","🏉","🌍","🇫🇷"][i]}</span><b>${l}</b></button>`).join("")}</div>`;
+   else if(state.tab==="matches") html+=emptyCard();
+   else html+=emptyCard()+`<p class="notice">Les classements seront synchronisés depuis la source de données sélectionnée.</p>`;
+ }
+ if(state.tab==="favorites"){
+   html+=`<div class="card"><b>Ajouter un club à tes favoris</b><input class="field" id="clubinput" placeholder="Rechercher ou saisir un club"><button class="primary" id="addclub">Ajouter</button><div class="notice">Tes favoris sont conservés sur cet iPhone.</div></div><div class="card">${state.favorites.length?state.favorites.map(c=>`<div class="club"><div class="crest">🏉</div><div class="grow"><b>${esc(c)}</b><div class="notice">Club favori</div></div><button class="star" data-remove="${esc(c)}">★</button></div>`).join(""):`<p class="muted">Aucun club favori pour le moment.</p>`}</div>`;
+ }
+ if(state.tab==="news") html+=`<div class="card empty"><div class="ball">📰</div><h3>Ton fil rugby arrive bientôt</h3><p>Cette rubrique accueillera les actualités et les informations de tes compétitions favorites, avec des sources identifiées.</p></div>`;
+ html+=`<p class="notice">RugbyLive — version de démarrage. Les données en direct et notifications serveur ne sont pas encore activées.</p>`;
+ app.innerHTML=html;
+ document.querySelectorAll("[data-league]").forEach(b=>b.onclick=()=>{state.league=b.dataset.league;render()});
+ document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{state.league=b.dataset.quick;state.tab="matches";setNav();render()});
+ const add=document.querySelector("#addclub");if(add)add.onclick=()=>{let v=document.querySelector("#clubinput").value.trim();if(v&&!state.favorites.includes(v)){state.favorites.push(v);save();render()}};
+ document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{state.favorites=state.favorites.filter(x=>x!==b.dataset.remove);save();render()});
+}
+function setNav(){document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab))}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;setNav();render()});
+document.querySelector("#theme").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";localStorage.setItem("rl-theme",state.theme);document.querySelector("#theme").textContent=state.theme==="dark"?"☀️":"🌙";render()};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
+</script>
+</body></html>

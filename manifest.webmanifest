@@ -1,0 +1,17 @@
+{
+  "name": "RugbyLive — Le rugby en direct",
+  "short_name": "RugbyLive",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#151c2b",
+  "theme_color": "#151c2b",
+  "description": "Suivi personnel des compétitions de rugby",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
