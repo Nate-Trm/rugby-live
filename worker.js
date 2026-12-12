@@ -36,6 +36,15 @@ export default {
     };
 
     let path = routes[url.pathname];
+    if (url.pathname.startsWith("/api/matches/")) {
+  const id = url.pathname.slice("/api/matches/".length);
+
+  if (!/^mt_[A-Za-z0-9]+$/.test(id)) {
+    return json({ error: "Invalid match id" }, 400);
+  }
+
+  path = `/matches/${id}`;
+}
 
     if (url.pathname === "/api/standings") {
       const id = url.searchParams.get("seasonId");
