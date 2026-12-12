@@ -61,7 +61,12 @@ export default {
     if (!path) return json({ error: "Not found" }, 404);
 
     try {
-      const response = await fetch(API + path, {
+      const query = url.pathname.startsWith("/api/matches/")
+  && url.searchParams.get("include") === "timeline"
+  ? "?include=timeline"
+  : "";
+
+const response = await fetch(API + path + query, {
         headers: {
           "Authorization": `Bearer ${env.RUGBY_API_KEY}`,
           "Accept": "application/json"
