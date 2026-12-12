@@ -161,7 +161,7 @@ async function openMatch(id){
   app.innerHTML=`<div class="empty">Chargement de la fiche du match...</div>`;
 
   try{
-    const response=await fetch(API+"/api/matches/"+encodeURIComponent(id));
+    const response=await fetch(API+"/api/matches/"+encodeURIComponent(id)+"?include=timeline");
     if(!response.ok)throw new Error("Match indisponible");
 
     const result=await response.json();
