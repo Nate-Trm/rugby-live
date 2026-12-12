@@ -199,8 +199,11 @@ const eventNames={
         <p>🧑‍⚖️ ${esc(referee.name||"Arbitre non renseigné")}</p>
       </div>
       <div class="card">
-        <h2>Score à la mi-temps</h2>
-        <div class="card">
+  <h2>Score à la mi-temps</h2>
+  <div class="score">${esc(half.home??"-")} - ${esc(half.away??"-")}</div>
+</div>
+
+<div class="card">
   <h2>Chronologie du match</h2>
   ${timeline.length?timeline.map(e=>`
     <div class="club">
@@ -210,9 +213,7 @@ const eventNames={
     </div>
   `).join(""):'<p class="muted">Aucun événement disponible.</p>'}
 </div>
-        <div class="score">${esc(half.home??"-")} - ${esc(half.away??"-")}</div>
-      </div>
-      <div class="card">
+             <div class="card">
         <h2>Données disponibles</h2>
         <p>Chronologie : ${esc(quality.timeline||"Non renseignée")}</p>
         <p>Compositions : ${esc(quality.lineups||"Non renseignées")}</p>
