@@ -138,7 +138,9 @@ if(!d)return "Horaire à confirmer";
 const date=new Date(d);
 return isNaN(date)?"Horaire à confirmer":date.toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
 }
-
+function competition(m){
+  return val(m,["competition.name","competition.name.fr","competitionName","league.name","tournament.name"])||state.league;
+}
 function matchCard(m){
   const id=val(m,["id"]);
   const live=val(m,["status","state","match_status"]).toString().toLowerCase();
