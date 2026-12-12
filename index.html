@@ -138,18 +138,81 @@ if(!d)return "Horaire à confirmer";
 const date=new Date(d);
 return isNaN(date)?"Horaire à confirmer":date.toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
 }
-function competition(m){
-return val(m,["competition.name","competition.name.fr","competitionName","league.name","tournament.name"])||state.league;
-}
+
 function matchCard(m){
-const live=val(m,["status","state","match_status"]).toString().toLowerCase();
-const isLive=["live","in_play","in progress","playing"].some(x=>live.includes(x));
-return `<div class="match">
-<div><div class="team">${esc(teamName(m,"home"))}</div><div class="meta">DOMICILE</div></div>
-<div><div class="score">${esc(score(m))}</div><div class="meta">${isLive?'<span class="live">● EN DIRECT</span>':esc(matchDate(m))}</div></div>
-<div><div class="team">${esc(teamName(m,"away"))}</div><div class="meta">EXTÉRIEUR</div></div>
-</div>`;
+  const id=val(m,["id"]);
+  const live=val(m,["status","state","match_status"]).toString().toLowerCase();
+  const isLive=["live","in_play","in progress","playing"].some(x=>live.includes(x));
+  return `<button type="button" class="match" onclick="openMatch('${esc(id)}')">
+  <div><div class="team">${esc(teamName(m,"home"))}</div><div class="meta">DOMICILE</div></div>
+  <div><div class="score">${esc(score(m))}</div><div class="meta">${isLive?'<span class="live">● EN DIRECT</span>':esc(matchDate(m))}</div></div>
+  <div><div class="team">${esc(teamName(m,"away"))}</div><div class="meta">EXTÉRIEUR</div></div>
+  </button>`;
 }
+ 
+async function openMatch(id){
+  if(!id){
+    alert("Identifiant du match indisponible");
+    return;
+  }
+
+  app.innerHTML=`<div class="empty">Chargement de la fiche du match...</div>`;
+
+  try{
+    const response=await fetch(API+"/api/matches/"+encodeURIComponent(id));
+    if(!response.ok)throw new Error("Match indisponible");
+
+    const result=await response.json();
+    const m=result.data||result.match||result;
+
+    const home=m.home||{};
+    const away=m.away||{};
+    const venue=m.venue||{};
+    const referee=m.referee||{};
+    const half=m.half_time||{};
+    const quality=m.quality||{};
+
+    app.innerHTML=`
+      <button class="primary" id="backMatches">← Retour aux matchs</button>
+      <div class="hero">
+        <div class="eyebrow">${esc(m.competition?.name||"RUGBY")}</div>
+        <h1>${esc(home.name||"Équipe domicile")}</h1>
+        <div class="score">${esc(home.score??"-")} - ${esc(away.score??"-")}</div>
+        <h2>${esc(away.name||"Équipe extérieure")}</h2>
+        <p class="sub">${esc(m.status||"Match")}</p>
+      </div>
+      <div class="card">
+        <h2>Informations du match</h2>
+        <p>📅 ${esc(matchDate(m))}</p>
+        <p>🏟️ ${esc(venue.name||"Stade non renseigné")}</p>
+        <p>📍 ${esc([venue.city,venue.country].filter(Boolean).join(", ")||"Lieu non renseigné")}</p>
+        <p>🧑‍⚖️ ${esc(referee.name||"Arbitre non renseigné")}</p>
+      </div>
+      <div class="card">
+        <h2>Score à la mi-temps</h2>
+        <div class="score">${esc(half.home??"-")} - ${esc(half.away??"-")}</div>
+      </div>
+      <div class="card">
+        <h2>Données disponibles</h2>
+        <p>Chronologie : ${esc(quality.timeline||"Non renseignée")}</p>
+        <p>Compositions : ${esc(quality.lineups||"Non renseignées")}</p>
+      </div>
+    `;
+
+    document.querySelector("#backMatches").onclick=()=>render();
+
+  }catch(error){
+    app.innerHTML=`
+      <div class="card">
+        <h2>Fiche indisponible</h2>
+        <p class="muted">Impossible de récupérer les détails de cette rencontre.</p>
+        <button class="primary" id="backMatches">← Retour aux matchs</button>
+      </div>
+    `;
+    document.querySelector("#backMatches").onclick=()=>render();
+  }
+}
+
 function chips(){
 return `<div class="chips">${leagues.map(l=>`<button class="chip ${state.league===l?"active":""}" data-league="${esc(l)}">${esc(l)}</button>`).join("")}</div>`;
 }
