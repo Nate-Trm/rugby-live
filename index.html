@@ -173,7 +173,15 @@ async function openMatch(id){
     const referee=m.referee||{};
     const half=m.half_time||{};
     const quality=m.quality||{};
-
+const timeline=Array.isArray(m.timeline)?m.timeline:[];
+const eventNames={
+  try:"Essai",
+  conversion:"Transformation",
+  penalty:"Pénalité",
+  drop_goal:"Drop",
+  yellow_card:"Carton jaune",
+  red_card:"Carton rouge"
+};
     app.innerHTML=`
       <button class="primary" id="backMatches">← Retour aux matchs</button>
       <div class="hero">
@@ -192,6 +200,16 @@ async function openMatch(id){
       </div>
       <div class="card">
         <h2>Score à la mi-temps</h2>
+        <div class="card">
+  <h2>Chronologie du match</h2>
+  ${timeline.length?timeline.map(e=>`
+    <div class="club">
+      <b>${esc(e.minute)}'</b>
+      <span>${esc(eventNames[e.type]||e.type)}</span>
+      <span>${esc(e.player||"Joueur non renseigné")}</span>
+    </div>
+  `).join(""):'<p class="muted">Aucun événement disponible.</p>'}
+</div>
         <div class="score">${esc(half.home??"-")} - ${esc(half.away??"-")}</div>
       </div>
       <div class="card">
