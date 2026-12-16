@@ -100,7 +100,7 @@ favorites:JSON.parse(localStorage.getItem("rl-favorites")||'["Stade Français Pa
 fixtures:JSON.parse(localStorage.getItem("rl-fixtures")||"[]"),
 results:JSON.parse(localStorage.getItem("rl-results")||"[]"),
 competitions:JSON.parse(localStorage.getItem("rl-competitions")||"[]"),
-errors:[]
+errors:[],standings:{},standingsLoading:false
 };
 const app=document.querySelector("#app");
 function esc(v){
@@ -258,7 +258,8 @@ if(state.tab==="matches"){
 html+=`<h2>Calendrier et résultats</h2><div class="card">${matches([...state.fixtures,...state.results])}</div>`;
 }
 if(state.tab==="tables"){
-html+=`<div class="card"><div class="empty">Les classements nécessitent l'identifiant de saison de la compétition. Ils seront activés dans une prochaine étape.</div></div>`;
+const rows=state.standings[state.league]||[];
+html+=state.standingsLoading?`<div class="card empty">Chargement du classement…</div>`:rows.length?`<div class="card"><div class="table-wrap"><table class="standings"><thead><tr><th>#</th><th>Équipe</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Pts</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.position)}</td><td><b>${esc(r.team)}</b></td><td>${esc(r.played)}</td><td>${esc(r.won)}</td><td>${esc(r.drawn)}</td><td>${esc(r.lost)}</td><td><b>${esc(r.total_points)}</b></td></tr>`).join("")}</tbody></table></div></div>`:`<div class="card empty">Aucun classement disponible pour cette compétition.</div>`;
 }
 if(state.tab==="favorites"){
 html+=`<div class="card"><b>Mes équipes favorites</b><input class="field" id="clubinput" placeholder="Rechercher un club"><button class="primary" id="addclub">Ajouter</button></div><div class="card">`;
