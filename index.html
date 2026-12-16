@@ -309,7 +309,7 @@ localStorage.setItem("rl-"+key,JSON.stringify(rows));
 }));
 
 // Source de secours publique : calendriers de saison maintenus en données ouvertes.
-if(!state.fixtures.length && !state.results.length){
+if(true){
 try{
 const sources=[
 ["Top 14","top14-2026-2027.json"],
@@ -322,7 +322,7 @@ const response=await fetch("https://raw.githubusercontent.com/transientlunatic/R
 if(!response.ok)throw new Error(file);
 return {name,rows:await response.json()};
 }));
-const all=datasets.flatMap(({name,rows})=>rows.map(m=>({
+const all=datasets.flatMap(({name,rows})=>rows.filter(m=>m.home?.team&&m.away?.team&&m.home.team!=="TBC"&&m.away.team!=="TBC").map(m=>({
 id:null,
 date:m.date,
 competition:{name},
