@@ -98,9 +98,9 @@ let state={
 tab:"home",
 league:"Top 14",
 favorites:JSON.parse(localStorage.getItem("rl-favorites")||'["Stade Français Paris"]'),
-fixtures:[],
-results:[],
-competitions:[],
+fixtures:JSON.parse(localStorage.getItem("rl-fixtures")||"[]"),
+results:JSON.parse(localStorage.getItem("rl-results")||"[]"),
+competitions:JSON.parse(localStorage.getItem("rl-competitions")||"[]"),
 errors:[]
 };
 const app=document.querySelector("#app");
@@ -300,9 +300,9 @@ const response=await fetch(API+path);
 if(!response.ok)throw new Error(response.status);
 const data=await response.json();
 state[key]=list(data);
+localStorage.setItem("rl-"+key,JSON.stringify(state[key]));
 }catch(e){
 state.errors.push(key);
-state[key]=[];
 }
 }));
 render();
@@ -310,6 +310,8 @@ render();
 document.querySelector("#refresh").onclick=load;
 render();
 load();
+// Actualisation douce : le cache du serveur limite les appels au fournisseur.
+setInterval(load, 30 * 60 * 1000);
 if("serviceWorker" in navigator){
 window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
