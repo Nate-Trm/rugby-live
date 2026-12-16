@@ -135,7 +135,7 @@ function matchDate(m){
 const d=val(m,["date","kickoff","startTime","start_time","fixture_date"]);
 if(!d)return "Horaire à confirmer";
 const date=new Date(d);
-return isNaN(date)?"Horaire à confirmer":date.toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+return isNaN(date)?"Horaire à confirmer":date.toLocaleString("fr-FR",{timeZone:"Europe/Paris",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false});
 }
 function competition(m){
   return val(m,["competition.name","competition.name.fr","competitionName","league.name","tournament.name"])||state.league;
