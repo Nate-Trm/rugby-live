@@ -71,7 +71,7 @@ padding:10px 2px calc(10px + env(safe-area-inset-bottom))
 .nav button span{font-size:21px}
 .nav button.active{color:var(--accent);font-weight:900}
 .notice{font-size:11px;color:var(--muted);line-height:1.5}
-</style>
+.table-wrap{overflow-x:auto}.standings{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.standings th,.standings td{padding:10px 7px;text-align:right;border-bottom:1px solid var(--line)}.standings th:nth-child(2),.standings td:nth-child(2){text-align:left}.standings th{color:var(--muted);font-size:10px}.standings td:first-child{color:var(--accent);font-weight:900}</style>
 </head>
 <body>
 <header>
@@ -273,7 +273,7 @@ html+=`<p class="notice">Certaines données n'ont pas pu être chargées : ${esc
 }
 html+=`<p class="notice">RugbyLive · Votre rugby, en un seul endroit.</p>`;
 app.innerHTML=html;
-document.querySelectorAll("[data-league]").forEach(b=>b.onclick=()=>{state.league=b.dataset.league;render()});
+document.querySelectorAll("[data-league]").forEach(b=>b.onclick=()=>{state.league=b.dataset.league;render();if(state.tab==="tables")loadStandings()});
 document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{state.league=b.dataset.quick;state.tab="matches";setNav();render()});
 document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{state.favorites=state.favorites.filter(x=>x!==b.dataset.remove);save();render()});
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{state.favorites.push(b.dataset.add);save();render()});
@@ -284,7 +284,14 @@ function save(){localStorage.setItem("rl-favorites",JSON.stringify(state.favorit
 function setNav(){
 document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));
 }
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;setNav();render()});
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;setNav();render();if(state.tab==="tables")loadStandings()});
+async function loadStandings(){
+const files={"Top 14":"top14","Pro D2":"pro-d2","Champions Cup":"euro-champions","Challenge Cup":"euro-challenge"};
+const slug=files[state.league];if(!slug||state.standings[state.league])return;
+state.standingsLoading=true;render();
+try{const url="https://raw.githubusercontent.com/transientlunatic/Rugby-Data/master/dashboard/data/league_table_"+slug+"_2026-2027.json";const response=await fetch(url);if(!response.ok)throw new Error("Classement indisponible");state.standings[state.league]=await response.json();}catch(e){state.standings[state.league]=[];}
+state.standingsLoading=false;render();
+}
 async function load(){
 state.errors=[];
 const endpoints=[["fixtures","/api/fixtures"],["results","/api/results"],["competitions","/api/competitions"]];
